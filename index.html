@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>XMR Delisting Countdown — KuCoin Trading Stop</title>
+<style>
+  body { margin:0; font-family: Arial, Helvetica, sans-serif; background:#0B0620; color:#fff; text-align:center; padding:32px 16px 48px; }
+  .kicker { color:#FF5DA2; letter-spacing:3px; font-size:13px; font-weight:bold; }
+  h1 { font-size:34px; margin:10px 0 4px; }
+  .sub { color:#FFC4DD; font-size:16px; margin-bottom:28px; }
+  .clock { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-bottom:8px; }
+  .cell { background:#171038; border:1px solid #352a6e; border-radius:14px; padding:16px 10px; min-width:76px; }
+  .num { font-size:38px; font-weight:bold; }
+  .lab { color:#bdb3ff; font-size:11px; letter-spacing:2px; margin-top:4px; }
+  .when { color:#bdb3ff; font-size:14px; margin-bottom:34px; }
+  .card { background:#171038; border:1px solid #352a6e; border-radius:14px; max-width:520px; margin:0 auto 18px; padding:20px 22px; text-align:left; }
+  .card h2 { font-size:19px; margin:0 0 12px; color:#FFD93D; }
+  .card li { margin:9px 0; font-size:15px; line-height:1.45; }
+  .card p { font-size:15px; line-height:1.55; margin:8px 0; }
+  .foot { color:#8f86c9; font-size:13px; max-width:520px; margin:26px auto 0; line-height:1.6; }
+  a { color:#FF5DA2; }
+</style>
+</head>
+<body>
+  <div class="kicker">MONERO · XMR</div>
+  <h1>KuCoin XMR trading stops in</h1>
+  <div class="sub">After that, withdrawals stay open until 31 December 2026.</div>
+
+  <div class="clock">
+    <div class="cell"><div class="num" id="d">–</div><div class="lab">DAYS</div></div>
+    <div class="cell"><div class="num" id="h">–</div><div class="lab">HOURS</div></div>
+    <div class="cell"><div class="num" id="m">–</div><div class="lab">MINUTES</div></div>
+    <div class="cell"><div class="num" id="s">–</div><div class="lab">SECONDS</div></div>
+  </div>
+  <div class="when">Trading stop: 30 Nov 2026, 08:00 UTC (1:30 PM IST)</div>
+
+  <div class="card">
+    <h2>Before the clock runs out — 3 checks</h2>
+    <ol>
+      <li><b>Know your dates.</b> Trading stops first; withdrawals close later (31 Dec on KuCoin). Moving coins after the trading stop is still possible — panicking is optional.</li>
+      <li><b>Know your route.</b> Most big exchanges never listed XMR or restrict it by region. The no-account swap route exists — I tested the steps on ghostswap.io (no sign-up, coins to your own wallet).</li>
+      <li><b>Read the swap screen.</b> The amount shown is an <i>estimate</i> — in my test it moved from ~13.94 to 13.837236 XMR for 0.1 BTC within minutes. And the "sender address" field is your refund address. Never skip it.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>My 30-second screen check</h2>
+    <p>Estimate? &nbsp;·&nbsp; Addresses? &nbsp;·&nbsp; Exact amount? &nbsp;·&nbsp; Minimum? &nbsp;·&nbsp; Swap ID saved?</p>
+    <p>Five questions before sending anything, anywhere. If one answer is unclear, do not send.</p>
+  </div>
+
+  <div class="foot">
+    A personal test log by Ritika — steps tried up to the address screen, no swap completed.
+    Not financial advice. Always verify dates on the exchange's own announcement.
+  </div>
+
+<script>
+  // KuCoin XMR trading stop: 30 Nov 2026 08:00 UTC
+  var target = Date.UTC(2026, 10, 30, 8, 0, 0);
+  function pad(n){ return (n<10?'0':'')+n; }
+  function tick(){
+    var diff = target - Date.now();
+    if (diff <= 0) {
+      document.getElementById('d').textContent='0';
+      document.getElementById('h').textContent='00';
+      document.getElementById('m').textContent='00';
+      document.getElementById('s').textContent='00';
+      return;
+    }
+    var s = Math.floor(diff/1000);
+    document.getElementById('d').textContent = Math.floor(s/86400);
+    document.getElementById('h').textContent = pad(Math.floor(s%86400/3600));
+    document.getElementById('m').textContent = pad(Math.floor(s%3600/60));
+    document.getElementById('s').textContent = pad(s%60);
+  }
+  tick(); setInterval(tick, 1000);
+</script>
+</body>
+</html>
