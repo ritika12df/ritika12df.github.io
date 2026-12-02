@@ -1,1 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>DELISTED! — Catch the XMR</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { background:#0d0518; color:#fff; font-family:Arial, Helvetica, sans-serif; display:flex; flex-direction:column; align-items:center; min-height:100vh; padding:16px 8px; }
+  h1 { font-size:34px; letter-spacing:2px; color:#ff6600; text-shadow:0 0 18px rgba(255,102,0,.45); }
+  .sub { color:#c9b8e8; font-size:15px; margin:6px 0 12px; text-align:center; max-width:440px; }
+  #wrap { position:relative; width:420px; max-width:96vw; }
+  canvas { width:100%; display:block; background:linear-gradient(180deg,#1b0f33 0%,#14081f 100%); border:2px solid #3a2364; border-radius:14px; touch-action:none; }
+  #hud { display:flex; justify-content:space-between; width:100%; padding:8px 4px; font-size:18px; font-weight:bold; }
+  #hud .score { color:#ffd166; }
+  #hud .time { color:#7bf1a8; }
+  .overlay { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; background:rgba(13,5,24,.88); border-radius:14px; padding:24px; }
+  .overlay h2 { font-size:30px; margin-bottom:10px; }
+  .overlay p { color:#d9ccf5; font-size:16px; line-height:1.55; max-width:340px; }
+  .btn { margin-top:18px; background:linear-gradient(90deg,#ff2ea6,#8a2ff7); color:#fff; border:none; font-size:19px; font-weight:bold; padding:13px 34px; border-radius:30px; cursor:pointer; }
+  .btn:active { transform:scale(.97); }
+  .brand { margin-top:16px; font-size:15px; color:#9d86d6; }
+  .brand b { color:#fff; }
+  .hidden { display:none !important; }
+  .tip { margin-top:12px; color:#8d7bb8; font-size:13px; text-align:center; }
+</style>
+</head>
+<body>
+  <h1>DELISTED!</h1>
+  <p class="sub">KuCoin, MEXC, Binance — the exchanges dropped Monero.<br>Catch the falling XMR in <b>your own wallet</b>. Dodge the CEX boxes — if they hold your coins, they're not yours.</p>
+  <div id="wrap">
+    <div id="hud"><span class="score">SCORE: <span id="score">0</span></span><span class="time">TIME: <span id="time">30</span>s</span></div>
+    <canvas id="game" width="420" height="560"></canvas>
 
+    <div class="overlay" id="startScreen">
+      <h2>🪂 Catch the XMR</h2>
+      <p>Move your wallet with your finger, mouse, or arrow keys.<br><br>🟠 XMR coin = <b>+1</b><br>⬛ CEX box = <b>−3</b> (custodial trap!)</p>
+      <button class="btn" id="startBtn">START</button>
+      <p class="brand">A 30-second game by Ritika</p>
+    </div>
+
+    <div class="overlay hidden" id="endScreen">
+      <h2 id="endTitle">Time up!</h2>
+      <p id="endText"></p>
+      <p style="margin-top:14px;">Exchanges can delist a coin.<br>They can't delist your wallet.</p>
+      <p class="brand">People now swap into XMR without any account, on <b>GhostSwap</b></p>
+      <button class="btn" id="againBtn">PLAY AGAIN</button>
+    </div>
+  </div>
+  <p class="tip">Tip: screenshot your score and post it — challenge your followers to beat it.</p>
+
+<script>
+const cv = document.getElementById('game'), ctx = cv.getContext('2d');
+const W = cv.width, H = cv.height;
+let playing = false, score = 0, timeLeft = 30, last = 0, spawnT = 0, shake = 0;
+let items = [];
+const wallet = { x: W/2, w: 96, h: 34, y: H - 52 };
+
+function reset() { score = 0; timeLeft = 30; items = []; spawnT = 0; shake = 0; updateHud(); }
+function updateHud() {
+  document.getElementById('score').textContent = score;
+  document.getElementById('time').textContent = Math.max(0, Math.ceil(timeLeft));
+}
+function spawn() {
+  const isCex = Math.random() < 0.22;
+  items.push({ x: 26 + Math.random()*(W-52), y: -26, r: 20, vy: 130 + Math.random()*90 + (30-timeLeft)*4, cex: isCex });
+}
+function draw() {
+  ctx.clearRect(0,0,W,H);
+  ctx.save();
+  if (shake > 0) { ctx.translate((Math.random()-.5)*10*shake, (Math.random()-.5)*10*shake); }
+  // falling items
+  for (const it of items) {
+    if (it.cex) {
+      ctx.fillStyle = '#3d3d4d'; ctx.strokeStyle = '#888'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(it.x-it.r, it.y-it.r, it.r*2, it.r*2, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ddd'; ctx.font = 'bold 13px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('CEX', it.x, it.y);
+    } else {
+      ctx.fillStyle = '#ff6600'; ctx.beginPath(); ctx.arc(it.x, it.y, it.r, 0, 7); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 20px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('M', it.x, it.y + 1);
+    }
+  }
+  // wallet
+  ctx.fillStyle = '#8a2ff7'; ctx.strokeStyle = '#d633ff'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(wallet.x - wallet.w/2, wallet.y, wallet.w, wallet.h, 9); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 12px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('MY WALLET', wallet.x, wallet.y + wallet.h/2);
+  ctx.restore();
+  if (shake > 0) {
+    ctx.fillStyle = 'rgba(255,40,40,' + (shake*0.18) + ')'; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 22px Arial'; ctx.textAlign = 'center';
+    if (shake > 0.4) ctx.fillText('NOT YOUR KEYS!', W/2, 60);
+  }
+}
+function step(ts) {
+  if (!playing) return;
+  const dt = Math.min(0.05, (ts - last)/1000); last = ts;
+  timeLeft -= dt; spawnT -= dt;
+  if (spawnT <= 0) { spawn(); spawnT = 0.62; }
+  if (shake > 0) shake = Math.max(0, shake - dt*1.6);
+  for (const it of items) it.y += it.vy * dt;
+  items = items.filter(it => {
+    const caught = it.y + it.r >= wallet.y && it.y - it.r <= wallet.y + wallet.h && Math.abs(it.x - wallet.x) <= wallet.w/2 + it.r*0.5;
+    if (caught) {
+      if (it.cex) { score = Math.max(0, score - 3); shake = 1; }
+      else score += 1;
+      updateHud();
+      return false;
+    }
+    return it.y - it.r < H;
+  });
+  draw(); updateHud();
+  if (timeLeft <= 0) { endGame(); return; }
+  requestAnimationFrame(step);
+}
+function endGame() {
+  playing = false;
+  document.getElementById('endTitle').textContent = '⏱ Time up! Score: ' + score;
+  const msg = score >= 20 ? 'Monero maximalist. Your wallet, your coins. 🏆'
+            : score >= 12 ? 'Self-custody pro. The exchanges never stood a chance.'
+            : score >= 6  ? 'Good hands! A few coins escaped to the exchanges though.'
+            : 'The exchanges caught more than you did. Practice — and hold your own keys!';
+  document.getElementById('endText').textContent = msg;
+  document.getElementById('endScreen').classList.remove('hidden');
+}
+function startGame() {
+  document.getElementById('startScreen').classList.add('hidden');
+  document.getElementById('endScreen').classList.add('hidden');
+  reset(); playing = true; last = performance.now();
+  requestAnimationFrame(step);
+}
+document.getElementById('startBtn').onclick = startGame;
+document.getElementById('againBtn').onclick = startGame;
+
+// controls
+function moveTo(clientX) {
+  const r = cv.getBoundingClientRect();
+  wallet.x = Math.max(wallet.w/2, Math.min(W - wallet.w/2, (clientX - r.left) * (W / r.width)));
+}
+cv.addEventListener('mousemove', e => moveTo(e.clientX));
+cv.addEventListener('touchmove', e => { e.preventDefault(); moveTo(e.touches[0].clientX); }, { passive:false });
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft') wallet.x = Math.max(wallet.w/2, wallet.x - 26);
+  if (e.key === 'ArrowRight') wallet.x = Math.min(W - wallet.w/2, wallet.x + 26);
+});
+draw();
+</script>
+</body>
+</html>
