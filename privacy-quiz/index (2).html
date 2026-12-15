@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Privacy Test — Tum Kitne Taiyaar Ho?</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: #121018; color: #f5f0e6;
+         min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .card { max-width: 560px; width: 100%; background: #1c1926; border: 1px solid #322c44;
+          border-radius: 16px; padding: 32px 28px; }
+  h1 { font-size: 28px; margin-bottom: 8px; }
+  h1 span { color: #ff6600; }
+  .sub { color: #a0968c; margin-bottom: 24px; line-height: 1.5; }
+  .progress { height: 6px; background: #322c44; border-radius: 3px; margin-bottom: 24px; }
+  .bar { height: 100%; background: #ff6600; border-radius: 3px; width: 0%; transition: width .3s; }
+  .q { font-size: 20px; font-weight: 600; margin-bottom: 18px; line-height: 1.45; }
+  button.opt { display: block; width: 100%; text-align: left; background: #262138; color: #f5f0e6;
+    border: 1px solid #3d3557; border-radius: 10px; padding: 14px 16px; margin-bottom: 10px;
+    font-size: 16px; cursor: pointer; }
+  button.opt:hover { border-color: #ff6600; }
+  .result-title { font-size: 30px; font-weight: 700; color: #ff6600; margin-bottom: 10px; }
+  .score { font-size: 18px; margin-bottom: 14px; }
+  .result-text { line-height: 1.6; color: #d8d0c2; margin-bottom: 20px; }
+  .share { background: #ff6600; color: #fff; border: none; border-radius: 10px;
+    padding: 14px 20px; font-size: 16px; font-weight: 600; cursor: pointer; width: 100%; }
+  .again { background: none; border: 1px solid #3d3557; color: #a0968c; border-radius: 10px;
+    padding: 12px; width: 100%; margin-top: 10px; cursor: pointer; font-size: 15px; }
+  .foot { margin-top: 22px; font-size: 13px; color: #7d7468; line-height: 1.5; }
+  .foot a { color: #ff8c42; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div id="start">
+    <h1>Privacy Test — <span>Tum Kitne Taiyaar Ho?</span></h1>
+    <p class="sub">7 sawal, 1 minute. Pata karo ki tumhara coin sach me tumhara hai, ya exchange ke bharose pada hai.</p>
+    <button class="share" onclick="start()">Test Shuru Karo</button>
+  </div>
+  <div id="quiz" class="hidden">
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <div class="q" id="qtext"></div>
+    <div id="opts"></div>
+  </div>
+  <div id="result" class="hidden">
+    <div class="result-title" id="rtitle"></div>
+    <div class="score" id="rscore"></div>
+    <p class="result-text" id="rtext"></p>
+    <button class="share" onclick="share()">Apna Result Share Karo</button>
+    <button class="again" onclick="location.reload()">Phir Se Test Do</button>
+  </div>
+  <p class="foot">Ye test Ritika ka personal project hai. Swap ke steps maine GhostSwap par try kiye hain (main unki paid ambassador hu). Address bhejne se pehle format yahan check karo: <a href="https://ritika12df.github.io/xmr-checker/">Fake XMR Checker</a></p>
+</div>
+<script>
+const QS = [
+  { q: "Tumhare coins sabse zyada kahan pade hain?",
+    o: [["Exchange par", 0], ["Apne wallet me", 1], ["Dono jagah thode-thode", 0]] },
+  { q: "Exchange kal band ho jaye toh tumhara coin?",
+    o: [["Fas jayega", 0], ["Mere wallet me surakshit hai", 1], ["Pata nahi", 0]] },
+  { q: "Swap karne ke liye tum kya karte ho?",
+    o: [["Coin exchange bhejta hu", 0], ["Wallet se seedha swap karta hu", 1], ["Swap hi nahi karta", 0]] },
+  { q: "Monero (XMR) ka asli address kaisa dikhta hai?",
+    o: [["0x se shuru hota hai", 0], ["95 character, 4 ya 8 se shuru", 1], ["Email jaisa hota hai", 0]] },
+  { q: "Nayi jagah pehli baar coin bhejne se pehle?",
+    o: [["Poori amount bhej deta hu", 0], ["Chhoti amount se test karta hu", 1], ["Dost se poochta hu", 0]] },
+  { q: "Rate screen par jo number dikha, wo kya hai?",
+    o: [["Pakka wahi milega", 0], ["Estimate hai, settle baad me hota hai", 1], ["Exchange ki marzi hai", 0]] },
+  { q: "Tumhare wallet ke seed words kahan hain?",
+    o: [["Phone ke screenshot me", 0], ["Kagaz par, surakshit jagah", 1], ["Seed words kya hote hain?", 0]] },
+];
+let i = 0, score = 0;
+function start() {
+  document.getElementById('start').classList.add('hidden');
+  document.getElementById('quiz').classList.remove('hidden');
+  show();
+}
+function show() {
+  document.getElementById('bar').style.width = (i / QS.length * 100) + '%';
+  document.getElementById('qtext').textContent = (i + 1) + '. ' + QS[i].q;
+  const box = document.getElementById('opts'); box.innerHTML = '';
+  QS[i].o.forEach(([t, v]) => {
+    const b = document.createElement('button');
+    b.className = 'opt'; b.textContent = t;
+    b.onclick = () => { score += v; i++; i < QS.length ? show() : finish(); };
+    box.appendChild(b);
+  });
+}
+function finish() {
+  document.getElementById('quiz').classList.add('hidden');
+  document.getElementById('result').classList.remove('hidden');
+  let title, text;
+  if (score <= 2) { title = "Exchange Ke Kirayedaar 🏠";
+    text = "Tumhara coin tumhara hai, lekin chaabi exchange ke paas hai. Pehla kadam: apna wallet banao, coin wahan rakho, aur swap wallet se seedha karo. Chhoti amount se shuruaat karo."; }
+  else if (score <= 5) { title = "Aadhe Taiyaar 🌱";
+    text = "Neenv sahi hai, kuch aadatien abhi bhi exchange wali hain. Address ka format check karna aur pehle chhota test bhejna — ye do aadatien tumhe poora taiyaar kar dengi."; }
+  else { title = "Privacy Pro 🔐";
+    text = "Coin tumhara, chaabi tumhari, aadatien sahi. Ab ye test apne us dost ko bhejo jiska coin abhi bhi exchange par pada hai."; }
+  document.getElementById('rtitle').textContent = title;
+  document.getElementById('rscore').textContent = "Score: " + score + " / 7";
+  document.getElementById('rtext').textContent = text;
+  window._share = "Maine Privacy Test diya — mera result: " + title + " (" + score + "/7). Tum kitne taiyaar ho? ";
+}
+function share() {
+  const text = window._share + location.href;
+  if (navigator.share) navigator.share({ text });
+  else navigator.clipboard.writeText(text).then(() => alert('Result copy ho gaya — jahan chaaho paste karke share karo!'));
+}
+</script>
+</body>
+</html>
