@@ -1,1 +1,74 @@
-
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aakhri Message — Code Todo, Tijori Kholo</title>
+<meta name="description" content="Ek ajnabi ne 5 coded message bheje hain. Har code todo, aakhir me tijori ka raaz khulega.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,serif;background:#0d0a14;color:#f2e9d8}
+.banner{position:sticky;top:0;background:linear-gradient(90deg,#2a1a4a,#4a1a3a);padding:12px;text-align:center;border-bottom:2px solid #ffb347;z-index:5}
+.banner b{font-size:1.3rem;color:#ffb347;letter-spacing:1px}
+.banner span{display:block;font-size:.92rem;color:#e8d5ae;margin-top:2px}
+.wrap{max-width:700px;margin:0 auto;padding:24px 18px 60px;text-align:center}
+h1{font-size:2rem}
+.code{font-size:2.2rem;letter-spacing:6px;background:#ffffff10;border:2px dashed #ffb34766;border-radius:16px;padding:22px;margin:20px 0;font-family:monospace;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 #ffb34700}50%{box-shadow:0 0 26px #ffb34755}}
+p{font-size:1.12rem;line-height:1.75;text-align:left}
+input{width:100%;padding:16px;font-size:1.2rem;text-align:center;letter-spacing:3px;text-transform:uppercase;border-radius:14px;border:2px solid #ffb34766;background:#ffffff10;color:#fff}
+button{margin:14px 6px;padding:14px 26px;font-size:1.05rem;border-radius:99px;border:0;background:#ffb347;color:#1a1200;font-weight:bold;cursor:pointer;font-family:inherit}
+button.ghost{background:#ffffff14;color:#fff;border:2px solid #ffb34766}
+#msg{min-height:30px;font-weight:bold}
+#prog{color:#ffb347;font-weight:bold}
+.end{background:linear-gradient(135deg,#ffb34722,#ff7b5422);border:1px solid #ffb34766;border-radius:18px;padding:20px;text-align:left;line-height:1.75}
+</style></head><body>
+<div class="banner"><b>👻 GhostSwap</b><span>bina account coin badlo, coin seedha tumhare wallet me</span></div>
+<div class="wrap">
+<h1>✉️ Aakhri Message</h1>
+<div id="prog">Code 1/5</div>
+<div id="app"></div>
+</div>
+<script>
+// Har code: akshar 3 kadam aage khiskaye gaye hain (A->D). Todo toh shabd milega.
+const L=[
+ {code:'ZDOOHW',ans:'WALLET',hint:'Coin ka asal ghar. 6 akshar.',story:'Raat 12 baje ek ajnabi number se message aaya: <i>"Tijori band hai. 5 code todo, raaz tumhara. Har akshar 3 kadam aage khiskaya gaya hai — A ban gaya D."</i>'},
+ {code:'FKDDEL',ans:'CHAABI',hint:'Taala kholne wali cheez. Hindi shabd hai.',story:'Pehla code toota. Dusra message aaya: <i>"Jo cheez sabse zyada sambhalni hai, wahi sabse zyada bhoolte hain."</i>'},
+ {code:'VHHG',ans:'SEED',hint:'Wallet ke 12/24 shabdon wala raaz. English me beej.',story:'Teesra message: <i>"Ye shabd kisi ko mat dena. Jo maange, wo chor hai — chahe wo kitna bhi achha lage."</i>'},
+ {code:'DGGUHVV',ans:'ADDRESS',hint:'Coin bhejne se pehle copy-paste karte hain.',story:'Chautha message: <i>"Ek akshar galat, aur coin hamesha ke liye gaya. Isiliye type nahi, copy-paste."</i>'},
+ {code:'DFFRXQW',ans:'ACCOUNT',hint:'Jo cheez bhoot ki dukaan par nahi banti.',story:'Aakhri message: <i>"Ye shabd hi poora raaz hai. Jahan ye maanga jaye, wahan tum kirayedaar ho. Jahan ye na maanga jaye, wahan tum malik ho."</i>'}
+];
+let i=0,tries=0;
+function render(){
+ document.getElementById('prog').textContent='Code '+(i+1)+'/5';
+ const l=L[i];
+ document.getElementById('app').innerHTML=`
+ <p>${l.story}</p>
+ <div class="code">${l.code}</div>
+ <input id="in" placeholder="JAWAB LIKHO" autocomplete="off">
+ <div id="msg"></div>
+ <button onclick="check()">🔓 Code Todo</button>
+ <button class="ghost" onclick="hint()">💡 Hint</button>`;
+ document.getElementById('in').focus();
+ document.getElementById('in').addEventListener('keydown',e=>{if(e.key==='Enter')check();});
+}
+function hint(){document.getElementById('msg').textContent='💡 '+L[i].hint;}
+function check(){
+ const v=document.getElementById('in').value.trim().toUpperCase();tries++;
+ if(v===L[i].ans){
+  i++;
+  if(i<L.length){render();document.getElementById('msg').textContent='✅ Sahi! Agla code...';}
+  else finish();
+ }else{
+  document.getElementById('msg').textContent='❌ Galat. Yaad rakho — har akshar 3 kadam peeche le jao. (D -> A)';
+ }
+}
+function finish(){
+ document.getElementById('prog').textContent='🔓 Tijori khul gayi!';
+ document.getElementById('app').innerHTML=`
+ <div class="end"><b>🏆 Tijori khul gayi, code todne wale!</b><br><br>
+ Andar sona nahi tha. Ek kagaz tha, uspar likha tha:<br><br>
+ <i>"Coin ka ghar WALLET hai. CHAABI tumhare paas hai. SEED kisi ko mat do. ADDRESS copy-paste karo. Aur ACCOUNT wahan mat banao jahan zaroorat nahi."</i><br><br>
+ Upar wali bhoot ki dukaan yahi karti hai — bina account coin badlo, coin seedha tumhare wallet me. Pehli baar chhoti amount se test karna.<br><br>
+ Tumne kul ${tries} koshish me saare code tode. Score comment me batao 👇</div>
+ <button onclick="location.reload()">🔄 Dobara Khelo</button>`;
+}
+render();
+</script></body></html>
