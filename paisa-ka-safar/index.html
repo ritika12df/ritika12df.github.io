@@ -48,8 +48,7 @@ document.getElementById('tl').innerHTML=E.map((e,i)=>`
 <div class="year">${e[1]}</div><h2>${e[2]}</h2>
 <img src="${e[3]}" alt="${e[2]}">
 <p>${e[4]}</p><p class="fact">💡 ${e[5]}</p>
-<button onclick="speak(${i})">🔊 Ye daur suno</button></article>`).join('');
+<audio controls preload="none" src="era${i+1}.mp3" style="width:100%;margin-top:8px"></audio></article>`).join('');
 const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)x.target.classList.add('show')}),{threshold:.18});
 document.querySelectorAll('.era').forEach(el=>io.observe(el));
-function speak(i){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(E[i][1]+'. '+E[i][2]+'. '+E[i][4]+' '+E[i][5]);u.lang='hi-IN';u.rate=.95;speechSynthesis.speak(u);}
 </script></body></html>
