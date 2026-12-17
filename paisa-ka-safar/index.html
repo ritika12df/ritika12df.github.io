@@ -1,1 +1,55 @@
-
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paisa Ka 5000 Saal Ka Safar — Kaudi Se Phone Tak</title>
+<meta name="description" content="Anaaj, kaudi, sona, kagaz, card aur phone — paisa har daur me badla. Scroll karo, samay me safar karo.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,serif;background:#14100a;color:#f5ead6}
+.hero{min-height:92vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;background:radial-gradient(circle at 50% 30%,#5a3d12,#14100a 70%)}
+.hero h1{font-size:clamp(2.2rem,7vw,4rem);margin:.2em 0;line-height:1.15}
+.hero p{font-size:1.2rem;color:#e8d5ae;max-width:620px;line-height:1.7}
+.arrow{font-size:2rem;animation:down 1.4s infinite}@keyframes down{0%,100%{transform:translateY(0)}50%{transform:translateY(12px)}}
+.timeline{position:relative;max-width:820px;margin:0 auto;padding:40px 20px}
+.timeline:before{content:'';position:absolute;left:29px;top:0;bottom:0;width:4px;background:linear-gradient(#ffb347,#ff7b54,#7bd3ff,#b18cff)}
+.era{position:relative;padding:30px 0 30px 70px;opacity:0;transform:translateY(40px);transition:all .8s ease}
+.era.show{opacity:1;transform:none}
+.dot{position:absolute;left:14px;top:44px;width:34px;height:34px;border-radius:50%;background:#ffb347;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 0 24px #ffb34788}
+.year{color:#ffb347;font-weight:bold;letter-spacing:2px}
+.era h2{font-size:1.9rem;margin:.25em 0}
+.era img{width:100%;border-radius:16px;box-shadow:0 16px 44px #000a;margin:14px 0;animation:zoom 10s ease-in-out infinite alternate}
+@keyframes zoom{from{transform:scale(1)}to{transform:scale(1.02)}}
+.era p{font-size:1.12rem;line-height:1.8;color:#efe2c8}
+.fact{background:#ffffff10;border-left:4px solid #ffb347;padding:12px 16px;border-radius:0 12px 12px 0}
+button{background:#ffb347;color:#1a1200;border:0;border-radius:99px;padding:10px 18px;font-size:1rem;cursor:pointer;font-weight:bold}
+.end{text-align:center;padding:70px 24px;background:radial-gradient(circle at 50% 20%,#3d2c5a,#14100a 75%)}
+.end h2{font-size:2rem}.end p{max-width:640px;margin:14px auto;line-height:1.8;font-size:1.12rem}
+</style></head><body>
+<section class="hero">
+<div>🏛️ EK SAMAY-YATRA</div>
+<h1>Paisa Ka 5000 Saal Ka Safar</h1>
+<p>Kaudi se phone tak — paisa har daur me badla, lekin ek sawaal hamesha wahi raha: <b>paisa asal me kiske paas hai?</b><br>Scroll karo, aur samay me peeche chalo.</p>
+<div class="arrow">⬇️</div>
+</section>
+<div class="timeline" id="tl"></div>
+<section class="end">
+<h2>🌅 Aaj Ka Daur</h2>
+<p>Aaj paisa phone me hai, coin wallet me hai. Badalna ho toh bank ki line bhi nahi hai — <b>GhostSwap: bina account coin badlo, coin seedha tumhare wallet me.</b> Pehli baar hamesha chhoti amount se test karo.</p>
+<p>5000 saal me paisa badla, lekin sabak wahi hai — <b>paisa wahi surakshit hai, jahan chaabi tumhare paas hai.</b></p>
+</section>
+<script>
+const E=[
+['🌾','~3000 saal pehle','Anaaj Aur Kaudi Ka Daur','era1.webp','Paisa tha hi nahi. Gehu ke badle ghada, ghade ke badle kapda. Phir aayi kaudi — chhoti si seep, jo jeb me bhi aati thi aur ginni bhi ja sakti thi. Bharat me kaudi sadiyon tak paisa rahi.','Mazedaar baat: "phooti kaudi" wala muhavra wahi se aaya hai — tooti kaudi ki keemat zero hoti thi!'],
+['👑','~2600 saal pehle','Sone-Chandi Ke Sikke','era2.webp','Rajaon ne sikke banana shuru kiya. Sikke par raja ki mohar matlab bharosa — ye asli hai. Bharat ke sabse purane sikke chandi ke the, unpar nishan thappe se bante the.','Mazedaar baat: sikke ko kaat-kaat kar chhota karna aam tha, isliye sikkon ke kinare baad me daant-daar banaye gaye!'],
+['🖨️','~300 saal pehle','Kagaz Ka Paisa','era3.webp','Sona bhaari tha, le jaana mushkil. Toh kagaz aaya — kagaz par likha "ye itne sone ke barabar hai". Dheere-dheere sona peeche chhoot gaya, kagaz hi paisa ban gaya.','Mazedaar baat: duniya ka pehla kagaz ka paisa China me bana tha, lagbhag 1000 saal pehle!'],
+['📱','Aaj','Phone Wala Paisa','era4.webp','Chai wale ko phone tap karke paisa. Na kaudi, na sikka, na kagaz. Paisa ab number hai — screen par dikhta hai, hawa me chalta hai.','Mazedaar baat: aaj duniya ka zyadaatar paisa kagaz me hai hi nahi — sirf computer ke numberon me hai!']
+];
+document.getElementById('tl').innerHTML=E.map((e,i)=>`
+<article class="era"><div class="dot">${e[0]}</div>
+<div class="year">${e[1]}</div><h2>${e[2]}</h2>
+<img src="${e[3]}" alt="${e[2]}">
+<p>${e[4]}</p><p class="fact">💡 ${e[5]}</p>
+<button onclick="speak(${i})">🔊 Ye daur suno</button></article>`).join('');
+const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)x.target.classList.add('show')}),{threshold:.18});
+document.querySelectorAll('.era').forEach(el=>io.observe(el));
+function speak(i){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(E[i][1]+'. '+E[i][2]+'. '+E[i][4]+' '+E[i][5]);u.lang='hi-IN';u.rate=.95;speechSynthesis.speak(u);}
+</script></body></html>
