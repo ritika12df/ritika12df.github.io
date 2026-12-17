@@ -1,1 +1,103 @@
-
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Coin Ko Ghar Pahunchao — Bhulbhulaiya Game</title>
+<meta name="description" content="Coin exchange me phasa hai. Bhulbhulaiya paar karke use apne wallet wale ghar tak pahunchao. KYC checkpost se bachke!">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0b1026;color:#fff;text-align:center}
+h1{font-size:1.5rem;margin:14px 8px 4px}p{color:#b9c2ff;margin:4px}
+#hud{font-size:1.15rem;font-weight:bold;margin:8px}
+canvas{background:#141b3d;border:2px solid #ffb34766;border-radius:16px;max-width:96vw;touch-action:none}
+.pad{display:grid;grid-template-columns:64px 64px 64px;gap:8px;justify-content:center;margin:14px auto}
+.pad button{height:56px;font-size:1.5rem;border-radius:14px;border:2px solid #ffb34766;background:#ffffff14;color:#fff;cursor:pointer}
+.pad button:active{background:#ffb347;color:#1a1200}
+#msg{max-width:560px;margin:10px auto;padding:16px;background:#ffffff10;border:1px solid #ffb34766;border-radius:16px;line-height:1.7;display:none}
+</style></head><body>
+<h1>🪙 Coin Ko Ghar Pahunchao</h1>
+<p>Coin exchange me phasa hai 🏦 → use wallet wale ghar 🏠 tak le jao. KYC checkpost 📋 se bachke!</p>
+<div id="hud">Level 1 &nbsp;•&nbsp; Kadam: 0</div>
+<canvas id="g" width="420" height="420"></canvas>
+<div class="pad">
+<span></span><button data-d="up">⬆️</button><span></span>
+<button data-d="left">⬅️</button><button data-d="down">⬇️</button><button data-d="right">➡️</button>
+</div>
+<div id="msg"></div>
+<script>
+// # deewar, . rasta, S shuru (exchange), G ghar (wallet), K KYC checkpost
+const LEVELS=[
+["##########",
+ "#S...#...#",
+ "#.##.#.#.#",
+ "#.#....#.#",
+ "#.#.####.#",
+ "#...#....#",
+ "###.#.##.#",
+ "#...#..#G#",
+ "#.####...#",
+ "##########"],
+["##########",
+ "#S.#.....#",
+ "#..#.###.#",
+ "#.##...#.#",
+ "#....#K#.#",
+ "####.#.#.#",
+ "#....#...#",
+ "#.######.#",
+ "#......#G#",
+ "##########"],
+["##########",
+ "#S...K...#",
+ "#.######.#",
+ "#..K...#.#",
+ "#.####.#.#",
+ "#.#....#.#",
+ "#.#.####.#",
+ "#........#",
+ "#.######G#",
+ "##########"]];
+let lvl=0,px=1,py=1,steps=0,total=0;
+const c=document.getElementById('g'),x=c.getContext('2d'),S=42;
+function find(ch){const m=LEVELS[lvl];for(let j=0;j<10;j++)for(let i=0;i<10;i++)if(m[j][i]===ch)return[i,j];}
+function reset(){const s=find('S');px=s[0];py=s[1];steps=0;draw();hud();}
+function hud(){document.getElementById('hud').textContent='Level '+(lvl+1)+'  •  Kadam: '+steps+'  •  Kul: '+total;}
+function draw(){
+ const m=LEVELS[lvl];x.clearRect(0,0,420,420);
+ for(let j=0;j<10;j++)for(let i=0;i<10;i++){
+  const ch=m[j][i];
+  x.fillStyle=ch==='#'?'#2a3565':'#1a2247';
+  x.fillRect(i*S+1,j*S+1,S-2,S-2);
+  x.font='26px serif';x.textAlign='center';x.textBaseline='middle';
+  if(ch==='S')x.fillText('🏦',i*S+21,j*S+23);
+  if(ch==='G')x.fillText('🏠',i*S+21,j*S+23);
+  if(ch==='K')x.fillText('📋',i*S+21,j*S+23);
+ }
+ x.font='30px serif';x.fillText('🪙',px*S+21,py*S+23);
+}
+function move(dx,dy){
+ const m=LEVELS[lvl],nx=px+dx,ny=py+dy,ch=m[ny][nx];
+ if(ch==='#')return;
+ px=nx;py=ny;steps++;total++;draw();hud();
+ if(ch==='K'){
+  show('📋 <b>KYC checkpost pakad liya!</b> Form bharo, ID dikhao, intezaar karo... Coin wapas exchange bhej diya gaya. Dobara try karo, dusra rasta lo!');
+  setTimeout(()=>{const s=find('S');px=s[0];py=s[1];draw();},600);
+ }
+ if(ch==='G'){
+  if(lvl<2){lvl++;show('🎉 <b>Level '+(lvl)+' paar!</b> Coin ek kadam ghar ke kareeb hai. Agla level shuru...');setTimeout(reset,900);}
+  else show('🏆 <b>Coin ghar pahunch gaya!</b> Kul '+total+' kadam lage.<br><br>Asal zindagi me bhulbhulaiya zaroori nahi hai. GhostSwap se bina account coin badlo, coin seedha tumhare wallet me aata hai — bina checkpost, bina form. Pehli baar chhoti amount se test karo.<br><br>Apna score comment me batao 👇<br><button onclick="location.reload()" style="background:#ffb347;border:0;border-radius:99px;padding:10px 22px;font-weight:bold;cursor:pointer">🔄 Dobara Khelo</button>');
+ }
+}
+function show(t){const e=document.getElementById('msg');e.style.display='block';e.innerHTML=t;}
+document.querySelectorAll('.pad button').forEach(b=>b.onclick=()=>{
+ const d=b.dataset.d;
+ move(d==='left'?-1:d==='right'?1:0,d==='up'?-1:d==='down'?1:0);});
+document.addEventListener('keydown',e=>{
+ const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+ if(k){e.preventDefault();move(k[0],k[1]);}});
+let tx=0,ty=0;
+c.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
+c.addEventListener('touchend',e=>{
+ const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
+ if(Math.abs(dx)<24&&Math.abs(dy)<24)return;
+ if(Math.abs(dx)>Math.abs(dy))move(dx>0?1:-1,0);else move(0,dy>0?1:-1);});
+reset();
+</script></body></html>
