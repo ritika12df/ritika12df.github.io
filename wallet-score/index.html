@@ -1,1 +1,42 @@
-
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wallet Suraksha Score</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0;margin:0;padding:20px}
+.card{max-width:560px;margin:auto;background:#1e293b;border-radius:16px;padding:24px}
+h1{font-size:26px}button{background:#f59e0b;border:0;padding:12px 20px;border-radius:10px;font-size:16px;cursor:pointer;width:100%;margin-top:12px}
+.opt{background:#334155;color:#e2e8f0;text-align:left}
+#score{font-size:54px;text-align:center;color:#f59e0b}
+.small{color:#94a3b8;font-size:14px;text-align:center}
+</style></head><body><div class="card">
+<h1>🛡️ Wallet Suraksha Score</h1>
+<p>8 sawaal, sachha jawab do. Aakhir me tumhara score milega — 100 me se kitne?</p>
+<div id="box"></div>
+<p class="small">GhostSwap — bina account coin badlo, coin seedha tumhare wallet me.</p>
+</div>
+<script>
+const Q=[
+["Seed words kahan rakhe hain?",["Phone ke screenshot me",0],["Kagaz par, ghar me surakshit jagah",1],["Yaad kar liye hain",0]],
+["Coin bhejte waqt address kaise dalte ho?",["Haath se type karke",0],["Copy-paste + pehle-aakhri akshar milakar",1],["Jo pehle se saved hai wahi",0]],
+["USDT bhejne se pehle network check karte ho?",["Network kya hota hai?",0],["Haan, ERC-20/BEP20/TRC20 milakar",1],["Kabhi-kabhi",0]],
+["Pehli baar nayi jagah coin badalna ho toh?",["Poori amount ek saath",0],["Chhoti amount se test pehle",1],["Dost se poochh kar poori amount",0]],
+["Coin zyadatar kahan pade hain?",["Exchange par",0],["Apne wallet me",1],["Dono jagah thode-thode",0]],
+["Support team seed maange toh?",["De dunga, kaam ruk raha hai",0],["Kabhi nahi, wo chor hai",1],["Pehle poochhunga kyun chahiye",0]],
+["Phone apps ki mic/camera permission?",["Sabko mili hui hai",0],["Sirf zaroorat wali apps ko",1],["Kabhi check nahi kiya",0]],
+["Swap ka rate screen par dikha, wo kya hai?",["Pakka daam",0],["Estimate hai, badal sakta hai",1],["Jo dikha wahi milega hamesha",0]]
+];
+let i=0,s=0;const box=document.getElementById('box');
+function show(){
+ if(i>=Q.length){
+  const pct=Math.round(s/Q.length*100);
+  const msg=pct===100?"🏆 Privacy Pro! Tumhara wallet kila hai.":pct>=60?"👍 Achha hai, lekin kuch darwaze khule hain.":"⚠️ Khatra hai. Upar wale jawab phir se padho aur sudharo.";
+  box.innerHTML=`<div id="score">${pct}/100</div><p style="text-align:center">${msg}</p><button onclick="location.reload()">Phir se test do</button>`;
+  return;
+ }
+ box.innerHTML=`<p><b>Sawaal ${i+1}/${Q.length}:</b> ${Q[i][0]}</p>`+
+ Q[i].slice(1).map(o=>`<button class="opt" onclick="ans(${o[1]})">${o[0]}</button>`).join('');
+}
+function ans(v){s+=v;i++;show();}
+show();
+</script></body></html>
